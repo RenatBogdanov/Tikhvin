@@ -2,95 +2,192 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Интерактивная карта Тихвина: архитектура, история, водная система и культурные места.">
-  <meta name="theme-color" content="#E7EAE2">
-  <title>Интерактивный атлас — Тихвин</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Историко-культурный атлас Тихвина: карта, архитектура, водный путь и архивные планы города.">
+  <meta name="theme-color" content="#F0F0E8">
+  <title>Тихвин / Атлас — интерактивная карта</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Oranienbaum&family=PT+Mono&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Golos+Text:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script defer src="js/atlas.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.23.1/dist/maplibre-gl.css">
+  <script defer src="https://unpkg.com/maplibre-gl@6.23.1/dist/maplibre-gl.js"></script>
+  <script defer src="js/atlas-map.js"></script>
 </head>
 <body class="atlas-page">
-  <a class="skip-link" href="#atlas-main">Перейти к карте</a>
-  <header class="atlas-header">
-    <a class="wordmark" href="index.html">ТИХВИН<span>.</span></a>
-    <div class="atlas-header-label">Карта города</div>
-    <a class="back-link" href="index.html">На главную</a>
+  <a class="skip-link" href="#atlas-map">Перейти к карте</a>
+  <header class="atlas-topbar">
+    <a class="atlas-brand" href="index.html" aria-label="Тихвинский атлас — главная">
+      <span class="brand-mark">Т</span>
+      <span class="brand-name">Тихвин <i>/</i> Атлас</span>
+    </a>
+    <div class="topbar-context">ЛЕНИНГРАДСКАЯ ОБЛАСТЬ <span>59°38′ С. Ш. · 33°31′ В. Д.</span></div>
+    <nav class="topbar-nav" aria-label="Навигация">
+      <a href="index.html">О проекте</a>
+      <a class="active" href="atlas.html" aria-current="page">Карта</a>
+      <a href="https://admtih.ru/region/history/" target="_blank" rel="noopener">История города ↗</a>
+    </nav>
   </header>
-  <main class="atlas-shell" id="atlas-main">
-    <section class="atlas-intro">
-      <div><p class="eyebrow">Карта, каталог и хронология</p><h1>Город в<br><span>нескольких слоях.</span></h1></div>
-      <p class="atlas-lead">Выберите тему, период или конкретное место. Точки на карте открывают короткие истории об объектах и их роли в развитии Тихвина.</p>
-    </section>
 
-    <section class="atlas-workspace" aria-label="Интерактивная карта и каталог мест">
-      <aside class="atlas-sidebar">
-        <div class="sidebar-top"><span class="eyebrow">Найти место</span><span class="mono">59°38′ N</span></div>
-        <label class="search-label" for="place-search">Поиск по атласу</label>
-        <input id="place-search" type="search" placeholder="Название или ключевое слово…" autocomplete="off">
-        <div class="filter-heading"><span>Тема</span><button id="clear-filters" type="button">Сбросить</button></div>
-        <div class="filter-list" id="category-filters">
-          <label><input type="checkbox" value="sacred" checked><i class="filter-dot dot-blue"></i> Монастырь и храмы</label>
-          <label><input type="checkbox" value="water" checked><i class="filter-dot dot-red"></i> Вода и инженерия</label>
-          <label><input type="checkbox" value="culture" checked><i class="filter-dot dot-ochre"></i> Культура и музеи</label>
-          <label><input type="checkbox" value="urban" checked><i class="filter-dot dot-sage"></i> Городская среда</label>
+  <main class="atlas-shell">
+    <aside class="atlas-sidebar" aria-label="Слои карты и сведения об объектах">
+      <div class="sidebar-heading">
+        <div>
+          <p class="sidebar-overline">ИССЛЕДОВАТЕЛЬСКАЯ КАРТА</p>
+          <h1>Город в слоях</h1>
         </div>
-        <div class="period-block">
-          <div class="filter-heading"><span>Исторический срез</span><output id="year-output">2026</output></div>
-          <input id="year-range" type="range" min="1383" max="2026" step="1" value="2026">
-          <div class="range-labels"><span>1383</span><span>2026</span></div>
-          <p class="period-note" id="period-note">Показаны объекты, известные к выбранному году.</p>
-        </div>
-        <div class="sidebar-results-head"><span>ОБЪЕКТЫ</span><span id="result-count">0</span></div>
-        <div class="place-list" id="place-list" aria-live="polite"></div>
-        <div class="sidebar-foot">Координаты и маршруты приведены для ориентира.</div>
-      </aside>
+        <span class="sheet-number">ЛИСТ 01</span>
+      </div>
 
-      <div class="map-column">
-        <div class="map-topline"><span>Тихвин — исторический центр</span><span class="map-live"><i></i> Объекты на карте</span></div>
-        <div id="map" role="application" aria-label="Интерактивная карта достопримечательностей Тихвина">
-          <div class="map-fallback" id="map-fallback">
-            <div class="fallback-river"></div>
-            <div class="fallback-label fallback-town">ТИХВИН</div>
-            <div class="fallback-point fp-one">01 <span>УСПЕНСКИЙ МОНАСТЫРЬ</span></div>
-            <div class="fallback-point fp-two">02 <span>ИСТОРИЧЕСКИЙ МУЗЕЙ</span></div>
-            <div class="fallback-point fp-three">03 <span>СТАРЫЙ ШЛЮЗ</span></div>
-            <div class="fallback-point fp-four">04 <span>ДОМ РИМСКОГО-КОРСАКОВА</span></div>
-            <div class="fallback-point fp-five">05 <span>ПРЕОБРАЖЕНСКИЙ СОБОР</span></div>
-            <div class="fallback-stamp">Схема центра<br>Карта загружается онлайн</div>
+      <label class="search-box" for="place-search">
+        <span aria-hidden="true">⌕</span>
+        <input id="place-search" type="search" placeholder="Найти здание, место, улицу…" autocomplete="off">
+        <kbd>↵</kbd>
+      </label>
+
+      <section class="sidebar-section">
+        <div class="section-heading"><h2>Места и памятники</h2><span id="place-count">06</span></div>
+        <div class="category-filters" id="category-filters">
+          <label><input type="checkbox" value="sacred" checked><i class="category-mark mark-sacred"></i><span>Храмы и монастыри</span></label>
+          <label><input type="checkbox" value="culture" checked><i class="category-mark mark-culture"></i><span>Музеи и культура</span></label>
+          <label><input type="checkbox" value="water" checked><i class="category-mark mark-water"></i><span>Вода и инженерия</span></label>
+          <label><input type="checkbox" value="urban" checked><i class="category-mark mark-urban"></i><span>Городская среда</span></label>
+        </div>
+      </section>
+
+      <section class="sidebar-section layer-section">
+        <div class="section-heading"><h2>Картографические слои</h2></div>
+        <label class="layer-toggle"><input id="water-layer-toggle" type="checkbox" checked><span class="toggle-track"></span><span>Тихвинка и водные пути</span></label>
+        <label class="layer-toggle"><input id="archive-layer-toggle" type="checkbox"><span class="toggle-track"></span><span>Архивный план <small>1783</small></span></label>
+        <p class="layer-note">Архивный план открывается отдельно: его изображение не привязано к современной координатной сетке.</p>
+      </section>
+
+      <section class="selected-place" id="selected-place" aria-live="polite">
+        <div class="empty-selection">
+          <span class="selection-index">ОБЪЕКТ НЕ ВЫБРАН</span>
+          <h2>Выберите место на карте</h2>
+          <p>Здесь появится историческая справка, дата, адрес и ссылка на источник.</p>
+        </div>
+      </section>
+
+      <section class="archive-card" id="archive-card">
+        <div class="archive-card-head">
+          <span>ИЗ АРХИВА</span>
+          <button id="archive-open" type="button" aria-label="Открыть архивный план">ОТКРЫТЬ ↗</button>
+        </div>
+        <div class="archive-thumb-wrap">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Tikhvin_plan_1783.jpg/960px-Tikhvin_plan_1783.jpg" alt="Рукописный план Тихвина, 1783 год" loading="lazy">
+        </div>
+        <div class="archive-card-copy">
+          <strong>План новоучреждённого города</strong>
+          <span>Михаил Панкратов · 22 января 1783</span>
+        </div>
+      </section>
+
+      <div class="sidebar-bottom-note">СОВРЕМЕННАЯ ПОДЛОЖКА · OPENSTREETMAP / OPENFREEMAP</div>
+    </aside>
+
+    <section class="map-area" aria-label="Карта Тихвина">
+      <div class="map-heading">
+        <div>
+          <span class="map-section-label">ТИХВИН / ИСТОРИЧЕСКИЙ ЦЕНТР</span>
+          <span class="map-section-subtitle" id="map-caption">Современная городская среда</span>
+        </div>
+        <div class="map-mode-control" role="group" aria-label="Режим карты">
+          <button id="mode-2d" class="selected" type="button" aria-pressed="true">2D</button>
+          <button id="mode-3d" type="button" aria-pressed="false">3D</button>
+        </div>
+      </div>
+
+      <div class="map-frame" id="atlas-map">
+        <div id="map" role="application" aria-label="Интерактивная карта Тихвина"></div>
+        <div class="map-loading" id="map-loading">
+          <span class="loading-mark"></span>
+          <span>ЗАГРУЖАЕМ КАРТУ ТИХВИНА</span>
+        </div>
+        <div class="map-error" id="map-error" hidden>
+          <strong>Карта временно недоступна</strong>
+          <span>Проверьте подключение к интернету или откройте карту отдельно.</span>
+          <a href="https://www.openstreetmap.org/#map=14/59.651/33.517" target="_blank" rel="noopener">Открыть OpenStreetMap ↗</a>
+        </div>
+        <div class="map-stamp" aria-hidden="true"><span>ВОЛОГОДСКИЙ</span><span>ВОДОРАЗДЕЛ</span><b>ТИХВИН</b></div>
+        <div class="map-bottom-left">
+          <span class="north-mark">N ↑</span>
+          <span id="map-scale">МАСШТАБ 1:—</span>
+        </div>
+        <div class="map-credits">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a></div>
+        <div class="archive-map-overlay" id="archive-map-overlay" hidden>
+          <button id="archive-close" type="button" aria-label="Закрыть архивный план">×</button>
+          <a href="https://commons.wikimedia.org/wiki/File:Tikhvin_plan_1783.jpg" target="_blank" rel="noopener">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Tikhvin_plan_1783.jpg/960px-Tikhvin_plan_1783.jpg" alt="План Тихвина, составленный Михаилом Панкратовым 22 января 1783 года">
+          </a>
+          <div class="archive-overlay-caption">
+            <strong>Тихвин. План новоучреждённого города</strong>
+            <span>М. Панкратов · 1783 · общественное достояние</span>
           </div>
         </div>
-        <div class="map-legend"><span><i class="legend-dot blue-dot"></i> Храмы</span><span><i class="legend-dot red-dot"></i> Водная инфраструктура</span><span><i class="legend-dot ochre-dot"></i> Культура</span><span><i class="legend-dot sage-dot"></i> Городская среда</span></div>
-        <section class="detail-panel" id="detail-panel" aria-live="polite">
-          <div class="detail-empty"><span class="detail-index">Место не выбрано</span><div><h2>Выберите точку на карте</h2><p>Карточка покажет краткую историю места, дату, адрес и ссылку на дополнительную информацию.</p></div><span class="detail-cross">＋</span></div>
-        </section>
       </div>
-    </section>
 
-    <section class="timeline-section">
-      <div class="timeline-head"><div><p class="eyebrow">Хронология города</p><h2>Несколько дат,<br>которые меняли город.</h2></div><p>История Тихвина не укладывается в одну линию, но отдельные события помогают увидеть, как менялись его функции и масштаб.</p></div>
-      <div class="timeline-track" id="timeline-track">
-        <button class="timeline-event active" data-year="1383" type="button"><span>1383</span><i></i><strong>Первое упоминание</strong><small>Погост и деревянная церковь</small></button>
-        <button class="timeline-event" data-year="1515" type="button"><span>1515</span><i></i><strong>Каменный собор</strong><small>Завершение строительства Успенского собора</small></button>
-        <button class="timeline-event" data-year="1560" type="button"><span>1560</span><i></i><strong>Монастырь</strong><small>Основание Богородичного монастыря</small></button>
-        <button class="timeline-event" data-year="1773" type="button"><span>1773</span><i></i><strong>Уездный город</strong><small>Новый административный статус</small></button>
-        <button class="timeline-event" data-year="1811" type="button"><span>1811</span><i></i><strong>Водная система</strong><small>Открытие первого участка пути</small></button>
-        <button class="timeline-event" data-year="1844" type="button"><span>1844</span><i></i><strong>Римский-Корсаков</strong><small>Рождение композитора в Тихвине</small></button>
-        <button class="timeline-event" data-year="1941" type="button"><span>1941</span><i></i><strong>Военная история</strong><small>Освобождение города 9 декабря</small></button>
-        <button class="timeline-event" data-year="2010" type="button"><span>2010</span><i></i><strong>Город воинской славы</strong><small>Присвоение почётного звания</small></button>
+      <div class="map-legend">
+        <span><i class="legend-dot mark-sacred"></i> ХРАМЫ</span>
+        <span><i class="legend-dot mark-culture"></i> КУЛЬТУРА</span>
+        <span><i class="legend-dot mark-water"></i> ВОДА</span>
+        <span><i class="legend-dot mark-urban"></i> ГОРОД</span>
+        <span class="legend-hint">НАЖМИТЕ НА МЕТКУ ИЛИ ЗДАНИЕ</span>
       </div>
-    </section>
 
-    <section class="atlas-notes">
-      <div class="eyebrow">Об атласе</div>
-      <p>Это авторская компоновка открытых исторических и туристических материалов, а не официальный реестр объектов культурного наследия. Карта использует OpenStreetMap; фотографии загружаются с сайтов-источников. Перед посещением музеев и храмов проверяйте режим работы и правила доступа.</p>
-      <div class="notes-links"><a href="https://admtih.ru/region/history/" target="_blank" rel="noopener">История Тихвина</a><a href="https://www.lenoblmus.ru/museums/gosudarstvennyy-memorialnyy-dom-muzey-na-rimskogo-korsakova" target="_blank" rel="noopener">Музей Римского-Корсакова</a><a href="https://bigenc.ru/" target="_blank" rel="noopener">Большая российская энциклопедия</a></div>
+      <section class="timeline-panel" aria-label="Историческая шкала">
+        <div class="timeline-topline">
+          <div>
+            <span class="timeline-overline">ХРОНОЛОГИЯ / ИСТОЧНИКИ</span>
+            <h2 id="timeline-title">Город до и после регулярного плана</h2>
+          </div>
+          <div class="timeline-current"><output id="timeline-year">1783</output><span>ГОД</span></div>
+        </div>
+        <div class="timeline-range-wrap">
+          <button id="timeline-play" class="play-button" type="button" aria-label="Воспроизвести хронологию" aria-pressed="false">▶</button>
+          <input id="timeline-range" type="range" min="1678" max="2026" step="1" value="1783" aria-label="Выбрать год">
+          <button id="timeline-reset" class="timeline-reset" type="button">СЕЙЧАС</button>
+        </div>
+        <div class="timeline-events" id="timeline-events">
+          <button type="button" data-year="1678"><span>1678</span><i></i><small>Старый город</small></button>
+          <button type="button" data-year="1770"><span>1770</span><i></i><small>Новый план</small></button>
+          <button type="button" data-year="1783" class="active"><span>1783</span><i></i><small>План Панкратова</small></button>
+          <button type="button" data-year="1802"><span>1802</span><i></i><small>Проект водного пути</small></button>
+          <button type="button" data-year="1811"><span>1811</span><i></i><small>Открытие системы</small></button>
+          <button type="button" data-year="1830"><span>1830</span><i></i><small>Гидрография</small></button>
+          <button type="button" data-year="1895"><span>1895</span><i></i><small>Карта уезда</small></button>
+          <button type="button" data-year="1905"><span>1905</span><i></i><small>Железная дорога</small></button>
+          <button type="button" data-year="1941"><span>1941</span><i></i><small>Военная история</small></button>
+          <button type="button" data-year="1966"><span>1966</span><i></i><small>Закрытие системы</small></button>
+          <button type="button" data-year="2026"><span>2026</span><i></i><small>Сегодня</small></button>
+        </div>
+        <div class="timeline-summary" id="timeline-summary" aria-live="polite">
+          <p>План Михаила Панкратова показывает регулярную квартальную сетку нового уездного города, существующие строения и русло Тихвинки. Скан доступен в отдельном архивном окне.</p>
+          <a id="timeline-source" href="https://commons.wikimedia.org/wiki/File:Tikhvin_plan_1783.jpg" target="_blank" rel="noopener">ИСТОЧНИК ИЗОБРАЖЕНИЯ ↗</a>
+        </div>
+      </section>
     </section>
   </main>
-  <footer class="atlas-footer"><a href="index.html">ТИХВИН<span>.</span></a><span>НЕЗАВИСИМЫЙ Городская средаСКОЙ АТЛАС / 2026</span><a href="#top">↑ НАВЕРХ</a></footer>
+
+  <dialog id="archive-dialog" class="archive-dialog">
+    <button class="dialog-close" id="archive-dialog-close" type="button" aria-label="Закрыть">×</button>
+    <div class="dialog-image">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/4/42/Tikhvin_plan_1783.jpg" alt="Рукописный план Тихвина 1783 года, Михаил Панкратов">
+    </div>
+    <div class="dialog-copy">
+      <span class="timeline-overline">АРХИВНАЯ КАРТОГРАФИЯ / 1783</span>
+      <h2>План новоучреждённого города Тихвина</h2>
+      <p>Рукописный план, выполненный землемером прапорщиком Михаилом Панкратовым 22 января 1783 года. На нём показаны кварталы, строения, церкви, дороги и река Тихвинка.</p>
+      <p class="archive-caution">План показан как архивный документ рядом с современной картой, но не геопривязан к ней.</p>
+      <a href="https://commons.wikimedia.org/wiki/File:Tikhvin_plan_1783.jpg" target="_blank" rel="noopener">Описание, авторство и сведения о лицензии ↗</a>
+    </div>
+  </dialog>
+
+  <footer class="atlas-footer">
+    <a href="index.html">← ТИХВИН / ГЛАВНАЯ</a>
+    <span>НЕЗАВИСИМЫЙ ИСТОРИКО-КУЛЬТУРНЫЙ АТЛАС</span>
+    <a href="https://github.com/RenatBogdanov/Tikhvin" target="_blank" rel="noopener">ИСХОДНЫЙ КОД ↗</a>
+  </footer>
 </body>
 </html>
