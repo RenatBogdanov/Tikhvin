@@ -2,97 +2,111 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Тихвинский атлас — независимый визуальный путеводитель по истории, архитектуре и городской среде Тихвина.">
-  <meta name="theme-color" content="#E7EAE2">
-  <title>Тихвин — городской атлас</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Тихвинский атлас — исследование городской истории, архитектуры, монастырских ансамблей и водных путей.">
+  <meta name="theme-color" content="#F0F0E8">
+  <title>Тихвин / Атлас — город и его история</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Oranienbaum&family=PT+Mono&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Golos+Text:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
-  <script defer src="js/landing.js"></script>
 </head>
-<body class="landing-page">
-<a class="skip-link" href="#main-content">Перейти к содержанию</a>
-  <header class="site-nav">
-    <a class="nav-wordmark" href="index.html">Тихвин<span>.</span></a>
-    <nav class="site-nav-links" aria-label="Основная навигация">
-      <a href="#about">Об атласе</a>
-      <a href="#layers">Городские слои</a>
-      <a href="#route">Прогулка</a>
+<body class="home-page">
+  <header class="home-nav">
+    <a class="home-logo" href="index.html">Тихвин <span>/</span> Атлас</a>
+    <nav class="home-nav-links" aria-label="Основная навигация">
+      <a href="#about">О проекте</a>
+      <a href="#themes">Слои города</a>
+      <a href="#archive">Архив</a>
       <a href="#sources">Источники</a>
     </nav>
-    <a class="nav-map" href="atlas.html">Исследовать карту</a>
+    <a class="home-nav-cta" href="atlas.html">Открыть карту ↗</a>
   </header>
 
-  <main class="grid-container" id="main-content">
-    <header class="hero" id="top">
-      <h1 class="hero-title">Тихвин<span class="hero-period">.</span></h1>
-      <p class="hero-subtitle">Город между водой, камнем и временем.</p>
-      <div class="hero-bottom">
-        <div class="hero-metadata">
-          <span>COORD // 59°38′ N · 33°31′ E</span>
-          <span>ПЕРВОЕ УПОМИНАНИЕ // 1383</span>
-          <span>ЛЕНИНГРАДСКАЯ ОБЛАСТЬ</span>
+  <main class="home-shell">
+    <section class="home-hero">
+      <div class="home-hero-copy">
+        <p class="home-kicker">ЛЕНИНГРАДСКАЯ ОБЛАСТЬ · 59°38′ С. Ш. · 33°31′ В. Д.</p>
+        <h1>Тихвин<span>.</span></h1>
+        <p class="home-deck">Город монастырских стен, речных дорог и тихих улиц. Атлас его архитектуры, исторической памяти и меняющегося ландшафта.</p>
+        <div class="home-coordinates">
+          <span>ПЕРВОЕ ЛЕТОПИСНОЕ УПОМИНАНИЕ · 1383</span>
+          <span>РЕКА · ТИХВИНКА</span>
+          <span>ИСТОРИЧЕСКИЙ ВОДНЫЙ ПУТЬ · 1811–1966</span>
         </div>
-        <a class="atlas-button" href="atlas.html">ОТКРЫТЬ АТЛАС <span aria-hidden="true">↗</span></a>
+        <a class="home-cta" href="atlas.html">ИССЛЕДОВАТЬ ИНТЕРАКТИВНУЮ КАРТУ <span>↗</span></a>
       </div>
-    </header>
-
-    <div class="section-tag" id="about">Об атласе</div>
-    <section class="manifesto">
-      <p>Тихвин легко принять за город одной достопримечательности. Но за силуэтом монастыря скрывается гораздо больше: торговые пути, деревянные улицы, инженерная история воды, музыка Римского-Корсакова и память о военном переломе.</p>
-      <p class="manifesto-small">Этот атлас собирает город в несколько взаимосвязанных слоёв — чтобы смотреть не только на отдельные здания, но и на связи между ними.</p>
+      <figure class="home-archive-card">
+        <div class="home-archive-image">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Tikhvin_plan_1783.jpg/960px-Tikhvin_plan_1783.jpg" alt="Рукописный план новоучреждённого города Тихвина, составленный Михаилом Панкратовым в 1783 году">
+        </div>
+        <figcaption class="home-archive-caption">
+          <span>ПЛАН ТИХВИНА · 1783</span>
+          <span>М. ПАНКРАТОВ</span>
+        </figcaption>
+      </figure>
     </section>
 
-    <div class="highlight-box">
-      <p class="highlight-title">Полевое наблюдение</p>
-      <p class="highlight-text">Тихвин вырос на пересечении рек и сухопутных дорог. Его история — это история движения: людей, товаров, образов, звуков и памяти.</p>
-    </div>
-    <div class="chromatic-notes">Что формирует образ города<br><br><span>Река и каналы<br>Старый кирпич<br>Деревянная застройка<br>Хвойный ландшафт</span></div>
-
-    <div class="section-tag" id="layers">Четыре взгляда на Тихвин</div>
-    <section class="layer-grid">
-      <article class="layer-card layer-card-large">
-        <div class="layer-image monastery-image" role="img" aria-label="Панорама Тихвинского Богородичного Успенского монастыря"></div>
-        <div class="layer-copy"><p class="eyebrow">Монастырь и сакральная география</p><h2>Монастырь<br>и город</h2><p>Успенский монастырь, собор, река Тихвинка и исторический центр — пространство, вокруг которого складывалась городская ткань.</p></div>
-      </article>
-      <article class="layer-card">
-        <div class="layer-image water-image" role="img" aria-label="Исторический Тихвинский шлюз"></div>
-        <div class="layer-copy"><p class="eyebrow">Инженерная история воды</p><h2>Водный<br>путь</h2><p>Канал, шлюзы и реки связывали бассейны Волги и Балтики. Вода здесь была инфраструктурой, а не декорацией.</p></div>
-      </article>
-      <article class="layer-card">
-        <div class="layer-image music-image" role="img" aria-label="Мемориальный дом-музей Римского-Корсакова"></div>
-        <div class="layer-copy"><p class="eyebrow">Музыкальное наследие</p><h2>Дом<br>музыки</h2><p>Тихвин — место рождения Николая Андреевича Римского-Корсакова. Его семейный дом сохранился как мемориальный музей.</p></div>
-      </article>
-      <article class="layer-card layer-card-wide">
-        <div class="layer-image street-image" role="img" aria-label="Историческая городская застройка Тихвина"></div>
-        <div class="layer-copy"><p class="eyebrow">Повседневная городская среда</p><h2>Дерево,<br>камень, сад</h2><p>Преображенский собор, купеческие дома, старые улицы и Летний сад показывают город в человеческом масштабе.</p></div>
-      </article>
-    </section>
-
-    <div class="section-tag" id="route">Пешком по городу</div>
-    <section class="route-section">
-      <div class="route-copy"><p class="eyebrow">Маршрут по историческому центру</p><h2>От монастыря<br>к старому шлюзу</h2><p>Маршрут для первого знакомства с историческим ядром: монастырский ансамбль, музей, набережная и следы водной системы. Выбирайте точки на карте и открывайте их истории.</p><a class="text-link" href="atlas.html">Открыть карту <span aria-hidden="true">↗</span></a></div>
-      <div class="route-stamp"><span>ТИХВИН</span><strong>1383</strong><small>ПЕРВОЕ УПОМИНАНИЕ<br>ГОРОДА</small></div>
-    </section>
-
-    <div class="section-tag" id="sources">Материалы и источники</div>
-    <section class="sources-section">
-      <div><h2>Не путеводитель.<br>Собранная оптика.</h2><p>Атлас — независимый визуальный проект. Исторические даты и сведения сверяются с музейными и муниципальными материалами; координаты и доступность объектов стоит уточнять перед поездкой.</p></div>
-      <div class="source-links">
-        <a href="https://admtih.ru/region/history/" target="_blank" rel="noopener">История города <span>↗</span></a>
-        <a href="https://xn--47-dlcxb4a5aza.xn--p1ai/" target="_blank" rel="noopener">Туристический портал Тихвина <span>↗</span></a>
-        <a href="https://www.lenoblmus.ru/museums/gosudarstvennyy-memorialnyy-dom-muzey-na-rimskogo-korsakova" target="_blank" rel="noopener">Дом-музей Римского-Корсакова <span>↗</span></a>
-        <a href="https://bigenc.ru/c/tikhvinskaia-vodnaia-sistema-8e2c8b" target="_blank" rel="noopener">Тихвинская водная система <span>↗</span></a>
+    <section class="home-intro" id="about">
+      <div class="home-section-label">О ПРОЕКТЕ<br>ТИХВИН / ИССЛЕДОВАНИЕ</div>
+      <div>
+        <h2>Не открытка с достопримечательностями, а попытка прочитать город.</h2>
+        <p>Тихвин складывался вокруг монастырских ансамблей и реки, жил торговлей, был частью большой водной системы, а затем оказался на новой железнодорожной карте Северо-Запада. Его история оставила след не только в памятниках, но и в кварталах, улицах, гидрографии и архивных планах.</p>
+        <p style="margin-top:14px">Атлас соединяет эти разрозненные свидетельства. Здесь современная карта соседствует с историческими документами, а объект рассматривается не отдельно, а в контексте места и времени.</p>
       </div>
     </section>
 
-    <footer>
-      <div class="footer-brand">ТИХВИН<span>.</span></div>
-      <div class="footer-note">НЕЗАВИСИМЫЙ ВИЗУАЛЬНЫЙ АТЛАС<br>ИССЛЕДОВАНИЕ ГОРОДСКОЙ СРЕДЫ / 2026</div>
-      <a class="back-top" href="#top" aria-label="Наверх">↑</a>
-    </footer>
+    <section class="home-themes" id="themes">
+      <div class="home-themes-head">
+        <div class="home-section-label">ЧЕТЫРЕ ТЕМЫ</div>
+        <h2>Слои<br>городской памяти</h2>
+      </div>
+      <article class="home-theme">
+        <h3>Монастырский город</h3>
+        <p>Успенский и Введенский монастыри, соборы и надвратные церкви. Религиозные ансамбли, которые формировали силуэт и планировку Тихвина.</p>
+      </article>
+      <article class="home-theme">
+        <h3>Водные дороги</h3>
+        <p>Тихвинка, каналы, шлюзы и волоки. Инженерная система, связывавшая бассейны Волги и Балтики, и её следы в современном ландшафте.</p>
+      </article>
+      <article class="home-theme">
+        <h3>Музыкальная память</h3>
+        <p>Дом, где вырос Николай Римский-Корсаков, музейная история и культурная география города.</p>
+      </article>
+      <article class="home-theme">
+        <h3>Городская ткань</h3>
+        <p>Регулярные планы XVIII века, деревянная застройка, старые улицы, железная дорога и изменения городской среды.</p>
+      </article>
+    </section>
+
+    <section class="home-archive-callout" id="archive">
+      <div>
+        <div class="home-section-label">ИСТОРИЧЕСКАЯ КАРТОГРАФИЯ</div>
+        <h2>У каждого времени — свой способ увидеть Тихвин.</h2>
+      </div>
+      <p>На временной шкале собраны планы и события, от старого города XVII века до современной карты. Архивные документы показаны отдельно, без неподтверждённой геопривязки.</p>
+    </section>
+
+    <section class="home-sources" id="sources">
+      <div>
+        <div class="home-section-label">ОСНОВА АТЛАСА</div>
+        <h2>Материалы<br>и источники</h2>
+      </div>
+      <div class="home-source-links">
+        <a href="https://admtih.ru/region/history/" target="_blank" rel="noopener">История Тихвина · администрация района ↗</a>
+        <a href="https://commons.wikimedia.org/wiki/File:Tikhvin_plan_1783.jpg" target="_blank" rel="noopener">План Тихвина 1783 года · Wikimedia Commons ↗</a>
+        <a href="https://www.prlib.ru/section/683258" target="_blank" rel="noopener">Исторические планы · Президентская библиотека ↗</a>
+        <a href="https://www.lenoblmus.ru/museums/gosudarstvennyy-memorialnyy-dom-muzey-na-rimskogo-korsakova" target="_blank" rel="noopener">Дом-музей Римского-Корсакова ↗</a>
+        <a href="https://admtih.ru/files/book/Tikhvin_2.pdf" target="_blank" rel="noopener">История Тихвина · электронное издание ↗</a>
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap · географические данные ↗</a>
+      </div>
+    </section>
   </main>
+
+  <footer class="home-footer">
+    <a href="index.html">ТИХВИН / АТЛАС</a>
+    <span>НЕЗАВИСИМЫЙ ИСТОРИКО-КУЛЬТУРНЫЙ ПРОЕКТ</span>
+    <a href="https://github.com/RenatBogdanov/Tikhvin" target="_blank" rel="noopener">ИСХОДНЫЙ КОД ↗</a>
+  </footer>
 </body>
 </html>
