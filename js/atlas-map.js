@@ -260,6 +260,19 @@
     const firstSymbol = map.getStyle().layers.find(layer => layer.type === 'symbol')?.id;
 
     map.addLayer({
+      id: 'tikhvin-waterways',
+      type: 'line',
+      source: 'tikhvin-openfreemap',
+      'source-layer': 'waterway',
+      filter: ['in', ['get', 'class'], ['literal', ['river', 'canal', 'stream', 'ditch']]],
+      paint: {
+        'line-color': '#7C9EAA',
+        'line-width': ['interpolate', ['linear'], ['zoom'], 10, 0.7, 14, 1.8, 17, 3.2],
+        'line-opacity': 0.62
+      }
+    }, firstSymbol);
+
+    map.addLayer({
       id: 'tikhvin-waterway',
       type: 'line',
       source: 'tikhvin-openfreemap',
@@ -360,6 +373,7 @@
     state.showWater = visible;
     if (state.waterLayerReady) {
       state.map.setLayoutProperty('tikhvin-waterway', 'visibility', visible ? 'visible' : 'none');
+      state.map.setLayoutProperty('tikhvin-waterways', 'visibility', visible ? 'visible' : 'none');
     }
   }
 
