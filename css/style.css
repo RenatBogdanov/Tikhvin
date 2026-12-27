@@ -318,3 +318,9 @@ button { color: inherit; }
   html { scroll-behavior: auto; }
   *,*:before,*:after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* Atlas place list in the left research column */
+.place-list-section { padding: 12px 0 13px; border-top: 1px solid var(--line); }
+.place-list-section .section-heading { margin-bottom: 7px; }
+.place-list-section .section-heading h2 { font-size: 13px; }
+.atlas-sidebar .selected-place { min-height: 116px; }
