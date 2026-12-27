@@ -340,6 +340,7 @@
 
   function setMapMode(mode) {
     const is3d = mode === '3d';
+    state.mode = mode;
     $('mode-2d').classList.toggle('selected', !is3d);
     $('mode-3d').classList.toggle('selected', is3d);
     $('mode-2d').setAttribute('aria-pressed', String(!is3d));
@@ -434,7 +435,10 @@
     state.map = map;
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
     map.addControl(new maplibregl.ScaleControl({ maxWidth: 110, unit: 'metric' }), 'bottom-left');
-    map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
+    map.addControl(new maplibregl.AttributionControl({
+      compact: true,
+      customAttribution: '© OpenFreeMap · © OpenMapTiles · © OpenStreetMap contributors'
+    }), 'bottom-right');
 
     const loadingTimeout = window.setTimeout(() => {
       if ($('map-loading') && !$('map-loading').hidden) {
@@ -447,6 +451,10 @@
       try {
         addReferenceLayers();
         addPOILayers();
+        if (state.mode === '3d') {
+          map.setLayoutProperty('tikhvin-building-3d', 'visibility', 'visible');
+          map.easeTo({ pitch: 52, bearing: -14, duration: 0 });
+        }
         $('map-loading').hidden = true;
         drawPlaceList();
         updateTimeline(1783);
