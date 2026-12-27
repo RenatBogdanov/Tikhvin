@@ -4,7 +4,7 @@ This repository is an independent editorial atlas of Tikhvin. Treat it as a smal
 
 ## Design direction
 
-Read `DESIGN.md` before changing visual code. The current design language is a northern cartographic editorial system: fog-green paper, spruce ink, river blue, muted brick and aged brass. Display typography is Oranienbaum; interface/body typography is Golos Text; PT Mono is reserved for coordinates and numeric metadata.
+Read `DESIGN.md` before changing visual code. The atlas map is the primary interface; do not replace it with a generic list of map pins. The current design is a northern historical atlas: paper #F0F0E8, spruce ink #203B35, river blue #6D929E and brick #A75F49. Display typography is Cormorant Garamond; interface typography is Golos Text; IBM Plex Mono is reserved for coordinate, date and source metadata.
 
 ## Recommended GitHub skills
 
