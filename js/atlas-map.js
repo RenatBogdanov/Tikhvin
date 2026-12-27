@@ -135,14 +135,7 @@
   function drawPlaceList() {
     const visible = getVisiblePlaces();
     $('place-count').textContent = String(visible.length).padStart(2, '0');
-    const list = $('selected-place');
-    let existingList = $('place-list');
-    if (!existingList) {
-      existingList = document.createElement('div');
-      existingList.id = 'place-list';
-      existingList.className = 'place-list';
-      list.appendChild(existingList);
-    }
+    const existingList = $('place-list');
     existingList.innerHTML = visible.length ? visible.map(place => `
       <button type="button" data-place-id="${escapeHTML(place.id)}" aria-current="${String(state.selected === place.id)}">
         <span class="list-number">${escapeHTML(place.n)}</span>
@@ -443,7 +436,14 @@
     map.addControl(new maplibregl.ScaleControl({ maxWidth: 110, unit: 'metric' }), 'bottom-left');
     map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
 
+    const loadingTimeout = window.setTimeout(() => {
+      if ($('map-loading') && !$('map-loading').hidden) {
+        showMapError(new Error('Map load timed out'));
+      }
+    }, 18000);
+
     map.on('load', () => {
+      window.clearTimeout(loadingTimeout);
       try {
         addReferenceLayers();
         addPOILayers();
