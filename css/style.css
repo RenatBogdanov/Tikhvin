@@ -322,3 +322,5 @@ button { color: inherit; }
 .place-list-section .section-heading { margin-bottom: 7px; }
 .place-list-section .section-heading h2 { font-size: 13px; }
 .atlas-sidebar .selected-place { min-height: 116px; }
+
+.home-intro-followup { margin-top: 14px !important; }
