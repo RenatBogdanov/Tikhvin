@@ -324,3 +324,14 @@ button { color: inherit; }
 .atlas-sidebar .selected-place { min-height: 116px; }
 
 .home-intro-followup { margin-top: 14px !important; }
+
+/* The [hidden] attribute must win over the visible flex layout of map status panels. */
+.map-loading[hidden],
+.map-error[hidden],
+.archive-map-overlay[hidden] {
+  display: none !important;
+}
+.map-loading:not([hidden]),
+.map-error:not([hidden]) {
+  display: flex;
+}
