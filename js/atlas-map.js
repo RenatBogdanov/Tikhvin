@@ -488,8 +488,13 @@
         $('map-loading').hidden = false;
         const loadingText = $('map-loading').querySelector('span:last-child');
         if (loadingText) loadingText.textContent = 'ПОДКЛЮЧАЕМ РЕЗЕРВНУЮ КАРТУ';
-        attribution.setAttribution('© CARTO · © OpenStreetMap contributors');
         try {
+          map.removeControl(attribution);
+          attribution = new maplibregl.AttributionControl({
+            compact: true,
+            customAttribution: '© CARTO · © OpenStreetMap contributors'
+          });
+          map.addControl(attribution, 'bottom-right');
           map.setStyle(styleUrls[styleIndex]);
           scheduleLoadTimeout();
         } catch (error) {
