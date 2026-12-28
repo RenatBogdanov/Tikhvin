@@ -428,13 +428,30 @@
   function showMapError(error) {
     console.error('Tikhvin atlas map:', error);
     $('map-loading').hidden = true;
+    const message = $('map-error').querySelector('span');
+    if (message) {
+      message.textContent = 'Не удалось загрузить картографическую подложку. Проверьте блокировщики, соединение или откройте карту в OpenStreetMap.';
+    }
     $('map-error').hidden = false;
   }
 
   function init() {
+    const styleUrls = [
+      'https://tiles.openfreemap.org/styles/positron',
+      'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json'
+    ];
+    let styleIndex = 0;
+    let initialized = false;
+    let loadTimer = null;
+
+    const attribution = new maplibregl.AttributionControl({
+      compact: true,
+      customAttribution: '© OpenFreeMap · © OpenMapTiles · © OpenStreetMap contributors'
+    });
+
     const map = new maplibregl.Map({
       container: 'map',
-      style: 'https://tiles.openfreemap.org/styles/positron',
+      style: styleUrls[0],
       center: [33.518, 59.650],
       zoom: 13.4,
       minZoom: 10.8,
@@ -449,38 +466,74 @@
     state.map = map;
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
     map.addControl(new maplibregl.ScaleControl({ maxWidth: 110, unit: 'metric' }), 'bottom-left');
-    map.addControl(new maplibregl.AttributionControl({
-      compact: true,
-      customAttribution: '© OpenFreeMap · © OpenMapTiles · © OpenStreetMap contributors'
-    }), 'bottom-right');
+    map.addControl(attribution, 'bottom-right');
 
-    const loadingTimeout = window.setTimeout(() => {
-      if ($('map-loading') && !$('map-loading').hidden) {
-        showMapError(new Error('Map load timed out'));
+    function clearLoadTimer() {
+      if (loadTimer !== null) window.clearTimeout(loadTimer);
+      loadTimer = null;
+    }
+
+    function scheduleLoadTimeout() {
+      clearLoadTimer();
+      loadTimer = window.setTimeout(() => {
+        if (!initialized) tryFallback(new Error('Map style timed out'));
+      }, 12000);
+    }
+
+    function tryFallback(reason) {
+      if (initialized) return;
+      if (styleIndex < styleUrls.length - 1) {
+        styleIndex += 1;
+        console.warn('Primary map style unavailable; trying fallback:', reason);
+        $('map-loading').hidden = false;
+        const loadingText = $('map-loading').querySelector('span:last-child');
+        if (loadingText) loadingText.textContent = 'ПОДКЛЮЧАЕМ РЕЗЕРВНУЮ КАРТУ';
+        attribution.setAttribution('© CARTO · © OpenStreetMap contributors');
+        try {
+          map.setStyle(styleUrls[styleIndex]);
+          scheduleLoadTimeout();
+        } catch (error) {
+          showMapError(error);
+        }
+        return;
       }
-    }, 18000);
+      clearLoadTimer();
+      showMapError(reason);
+    }
 
-    map.on('load', () => {
-      window.clearTimeout(loadingTimeout);
+    function activateAtlasLayers() {
+      if (initialized) return;
+      initialized = true;
+      clearLoadTimer();
       try {
         addReferenceLayers();
         addPOILayers();
-        if (state.mode === '3d') {
+        if (state.mode === '3d' && state.buildingLayerReady) {
           map.setLayoutProperty('tikhvin-building-3d', 'visibility', 'visible');
           map.easeTo({ pitch: 52, bearing: -14, duration: 0 });
         }
         $('map-loading').hidden = true;
+        $('map-error').hidden = true;
         drawPlaceList();
-        updateTimeline(1783);
-        map.resize();
+        updateTimeline(state.year);
+        window.requestAnimationFrame(() => map.resize());
       } catch (error) {
+        initialized = false;
         showMapError(error);
+      }
+    }
+
+    // style.load fires when the style JSON and its style graph are ready.
+    // Listening here also allows a fallback style to initialize the same map.
+    map.on('style.load', activateAtlasLayers);
+    map.once('load', activateAtlasLayers);
+    map.on('error', event => {
+      if (event?.error) {
+        console.warn('MapLibre resource error:', event.error.message || event.error);
       }
     });
 
-    map.on('error', event => {
-      if (event?.error) console.warn('MapLibre resource:', event.error.message || event.error);
-    });
+    scheduleLoadTimeout();
   }
 
   $('category-filters').querySelectorAll('input[type="checkbox"]').forEach(input => {
