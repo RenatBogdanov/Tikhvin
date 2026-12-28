@@ -3,7 +3,7 @@
 
   const $ = id => document.getElementById(id);
   const mapEl = $('map');
-  if (!mapEl || !window.maplibregl) return;
+  if (!mapEl) return;
 
   const COLORS = {
     sacred: '#A75F49',
@@ -191,8 +191,8 @@
     if (!state.map || !state.pointsAdded) return;
     const visibleIds = new Set(getVisiblePlaces().map(place => place.id));
     const filter = ['in', ['get', 'id'], ['literal', [...visibleIds]]];
-    state.map.setFilter('tikhvin-poi-circles', filter);
-    state.map.setFilter('tikhvin-poi-labels', filter);
+    if (state.map.getLayer('tikhvin-poi-circles')) state.map.setFilter('tikhvin-poi-circles', filter);
+    if (state.map.getLayer('tikhvin-poi-labels')) state.map.setFilter('tikhvin-poi-labels', filter);
     if (state.selected) {
       const selected = places.find(place => place.id === state.selected);
       if (selected && !visibleIds.has(selected.id)) {
@@ -224,18 +224,25 @@
         'circle-opacity': 0.96
       }
     });
-    map.addLayer({
-      id: 'tikhvin-poi-labels', type: 'symbol', source: 'tikhvin-poi',
-      minzoom: 14,
-      layout: {
-        'text-field': ['get', 'number'],
-        'text-font': ['Noto Sans Regular'],
-        'text-size': 10,
-        'text-offset': [0, 1.15],
-        'text-allow-overlap': false
-      },
-      paint: { 'text-color': '#203B35', 'text-halo-color': '#F0F0E8', 'text-halo-width': 1.4 }
-    });
+    const style = map.getStyle();
+    const symbolStyle = style.layers.find(layer =>
+      layer.type === 'symbol' && Array.isArray(layer.layout?.['text-font'])
+    );
+    // A raster-only fallback has no glyph endpoint; keep clickable POI circles there.
+    if (style.glyphs && symbolStyle) {
+      map.addLayer({
+        id: 'tikhvin-poi-labels', type: 'symbol', source: 'tikhvin-poi',
+        minzoom: 14,
+        layout: {
+          'text-field': ['get', 'number'],
+          'text-font': symbolStyle.layout['text-font'],
+          'text-size': 10,
+          'text-offset': [0, 1.15],
+          'text-allow-overlap': false
+        },
+        paint: { 'text-color': '#203B35', 'text-halo-color': '#F0F0E8', 'text-halo-width': 1.4 }
+      });
+    }
     state.pointsAdded = true;
 
     map.on('click', 'tikhvin-poi-circles', event => {
@@ -436,22 +443,40 @@
   }
 
   function init() {
-    const styleUrls = [
+    const osmRasterStyle = {
+      version: 8,
+      sources: {
+        'osm-raster': {
+          type: 'raster',
+          tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+          tileSize: 256,
+          attribution: '© OpenStreetMap contributors',
+          maxzoom: 19
+        }
+      },
+      layers: [
+        { id: 'osm-raster', type: 'raster', source: 'osm-raster', minzoom: 0, maxzoom: 19 }
+      ]
+    };
+    const styleCandidates = [
       'https://tiles.openfreemap.org/styles/positron',
-      'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json'
+      'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
+      osmRasterStyle
     ];
     let styleIndex = 0;
     let initialized = false;
+    let preparedStyleIndex = -1;
+    let lastResourceError = null;
     let loadTimer = null;
 
     const attribution = new maplibregl.AttributionControl({
       compact: true,
-      customAttribution: '© OpenFreeMap · © OpenMapTiles · © OpenStreetMap contributors'
+      customAttribution: '© OpenStreetMap contributors · © OpenFreeMap · © OpenMapTiles · © CARTO'
     });
 
     const map = new maplibregl.Map({
       container: 'map',
-      style: styleUrls[0],
+      style: styleCandidates[0],
       center: [33.518, 59.650],
       zoom: 13.4,
       minZoom: 10.8,
@@ -473,32 +498,100 @@
       loadTimer = null;
     }
 
+    function setLoadingText(text) {
+      const loadingText = $('map-loading').querySelector('span:last-child');
+      if (loadingText) loadingText.textContent = text;
+    }
+
     function scheduleLoadTimeout() {
       clearLoadTimer();
       loadTimer = window.setTimeout(() => {
-        if (!initialized) tryFallback(new Error('Map style timed out'));
-      }, 12000);
+        if (!initialized) tryFallback(new Error('Map style or tiles timed out'));
+      }, 15000);
+    }
+
+    function prepareAtlasLayers() {
+      if (preparedStyleIndex === styleIndex) return;
+      preparedStyleIndex = styleIndex;
+      state.pointsAdded = false;
+      state.waterLayerReady = false;
+      state.buildingLayerReady = false;
+
+      // The last-resort raster map must remain useful even if vector services are blocked.
+      if (styleIndex < styleCandidates.length - 1) {
+        try {
+          addReferenceLayers();
+        } catch (error) {
+          console.warn('Optional Tikhvin vector layers are unavailable:', error);
+          lastResourceError = error;
+        }
+      } else {
+        $('mode-3d').disabled = true;
+        $('water-layer-toggle').disabled = true;
+        $('map-caption').textContent = 'Резервная растровая подложка OpenStreetMap';
+        if (state.mode === '3d') setMapMode('2d');
+      }
+
+      try {
+        addPOILayers();
+      } catch (error) {
+        console.error('Could not add Tikhvin POI layers:', error);
+        lastResourceError = error;
+        throw error;
+      }
+
+      if (styleIndex < styleCandidates.length - 1) {
+        $('mode-3d').disabled = false;
+        $('water-layer-toggle').disabled = false;
+      }
+      if (state.mode === '3d' && state.buildingLayerReady) {
+        map.setLayoutProperty('tikhvin-building-3d', 'visibility', 'visible');
+        map.easeTo({ pitch: 52, bearing: -14, duration: 0 });
+      } else {
+        map.setPitch(0);
+        map.setBearing(0);
+      }
+      drawPlaceList();
+      updateTimeline(state.year);
+    }
+
+    function markMapReady() {
+      if (initialized) return;
+      if (lastResourceError && styleIndex < styleCandidates.length - 1) {
+        const error = lastResourceError;
+        tryFallback(error);
+        return;
+      }
+      if (lastResourceError && styleIndex === styleCandidates.length - 1) {
+        clearLoadTimer();
+        showMapError(lastResourceError);
+        return;
+      }
+      initialized = true;
+      clearLoadTimer();
+      $('map-loading').hidden = true;
+      $('map-error').hidden = true;
+      window.requestAnimationFrame(() => map.resize());
     }
 
     function tryFallback(reason) {
       if (initialized) return;
-      if (styleIndex < styleUrls.length - 1) {
+      if (styleIndex < styleCandidates.length - 1) {
         styleIndex += 1;
-        console.warn('Primary map style unavailable; trying fallback:', reason);
+        lastResourceError = null;
+        preparedStyleIndex = -1;
+        console.warn('Map style unavailable; trying next fallback:', reason);
         $('map-loading').hidden = false;
-        const loadingText = $('map-loading').querySelector('span:last-child');
-        if (loadingText) loadingText.textContent = 'ПОДКЛЮЧАЕМ РЕЗЕРВНУЮ КАРТУ';
+        $('map-error').hidden = true;
+        setLoadingText(styleIndex === styleCandidates.length - 1
+          ? 'ПОДКЛЮЧАЕМ РЕЗЕРВНУЮ КАРТУ OSM'
+          : 'ПОДКЛЮЧАЕМ РЕЗЕРВНУЮ ВЕКТОРНУЮ КАРТУ');
         try {
-          map.removeControl(attribution);
-          attribution = new maplibregl.AttributionControl({
-            compact: true,
-            customAttribution: '© CARTO · © OpenStreetMap contributors'
-          });
-          map.addControl(attribution, 'bottom-right');
-          map.setStyle(styleUrls[styleIndex]);
+          map.setStyle(styleCandidates[styleIndex], { diff: false });
           scheduleLoadTimeout();
         } catch (error) {
-          showMapError(error);
+          lastResourceError = error;
+          tryFallback(error);
         }
         return;
       }
@@ -506,41 +599,25 @@
       showMapError(reason);
     }
 
-    function activateAtlasLayers() {
-      if (initialized) return;
-      initialized = true;
-      clearLoadTimer();
+    map.on('style.load', () => {
       try {
-        addReferenceLayers();
-        addPOILayers();
-        if (state.mode === '3d' && state.buildingLayerReady) {
-          map.setLayoutProperty('tikhvin-building-3d', 'visibility', 'visible');
-          map.easeTo({ pitch: 52, bearing: -14, duration: 0 });
-        }
-        $('map-loading').hidden = true;
-        $('map-error').hidden = true;
-        drawPlaceList();
-        updateTimeline(state.year);
-        window.requestAnimationFrame(() => map.resize());
+        prepareAtlasLayers();
       } catch (error) {
-        initialized = false;
-        showMapError(error);
+        tryFallback(error);
       }
-    }
+    });
 
-    // style.load fires when the style JSON and its style graph are ready.
-    // Listening here also allows a fallback style to initialize the same map.
-    map.on('style.load', activateAtlasLayers);
-    map.once('load', activateAtlasLayers);
+    map.on('idle', markMapReady);
+
     map.on('error', event => {
       if (event?.error) {
+        lastResourceError = event.error;
         console.warn('MapLibre resource error:', event.error.message || event.error);
       }
     });
 
     scheduleLoadTimeout();
   }
-
   $('category-filters').querySelectorAll('input[type="checkbox"]').forEach(input => {
     input.addEventListener('change', () => {
       if (input.checked) state.categories.add(input.value);
