@@ -109,6 +109,7 @@
     pointsAdded: false,
     waterLayerReady: false,
     buildingLayerReady: false,
+    rasterFallback: false,
     scale: null
   };
 
@@ -373,7 +374,9 @@
       bearing: is3d ? -14 : 0,
       duration: 650
     });
-    $('map-caption').textContent = is3d ? 'Трёхмерная высотная модель зданий по данным OpenStreetMap' : 'Современная городская среда';
+    $('map-caption').textContent = state.rasterFallback
+      ? 'Резервная растровая подложка OpenStreetMap'
+      : (is3d ? 'Трёхмерная высотная модель зданий по данным OpenStreetMap' : 'Современная городская среда');
   }
 
   function setWaterLayer(visible) {
@@ -401,9 +404,9 @@
       button.setAttribute('aria-pressed', String(isActive));
     });
 
-    $('map-caption').textContent = state.year === 2026
-      ? 'Современная городская среда'
-      : 'Исторический срез · современная подложка карты';
+    $('map-caption').textContent = state.rasterFallback
+      ? (state.year === 2026 ? 'Резервная растровая подложка OpenStreetMap' : 'Исторический срез · растровая подложка OpenStreetMap')
+      : (state.year === 2026 ? 'Современная городская среда' : 'Исторический срез · современная подложка карты');
     drawPlaceList();
     paintPoints();
   }
@@ -516,6 +519,7 @@
       state.pointsAdded = false;
       state.waterLayerReady = false;
       state.buildingLayerReady = false;
+      state.rasterFallback = styleIndex === styleCandidates.length - 1;
 
       // The last-resort raster map must remain useful even if vector services are blocked.
       if (styleIndex < styleCandidates.length - 1) {
@@ -528,7 +532,6 @@
       } else {
         $('mode-3d').disabled = true;
         $('water-layer-toggle').disabled = true;
-        $('map-caption').textContent = 'Резервная растровая подложка OpenStreetMap';
         if (state.mode === '3d') setMapMode('2d');
       }
 
